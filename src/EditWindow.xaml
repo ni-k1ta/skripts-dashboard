@@ -1,0 +1,155 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Настройка запуска" Width="620" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" UseLayoutRounding="True"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="Segoe UI" FontSize="13" TextOptions.TextFormattingMode="Display">
+  <Grid>
+    <Grid.RowDefinitions>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <StackPanel Margin="22,6,22,16">
+
+        <!-- Название и группа -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="2*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Название" Style="{DynamicResource FieldLabel}"/>
+                <TextBox x:Name="NameBox"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Группа" Style="{DynamicResource FieldLabel}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="GroupText"/>
+                    <Button x:Name="GroupPick" Grid.Column="1" Style="{DynamicResource IconButton}" FontSize="11"
+                            Content="&#xE70D;" Margin="4,0,0,0" ToolTip="Выбрать из существующих"/>
+                </Grid>
+            </StackPanel>
+        </Grid>
+
+        <!-- Файл -->
+        <TextBlock Text="Файл скрипта" Style="{DynamicResource FieldLabel}"/>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="ScriptBox" FontFamily="{DynamicResource MonoFont}" FontSize="12.5"/>
+            <Button x:Name="BrowseScript" Grid.Column="1" Style="{DynamicResource DialogButton}" Content="Обзор…" Margin="6,0,0,0"/>
+        </Grid>
+        <TextBlock x:Name="ScriptWarn" Style="{DynamicResource Hint}" Foreground="{DynamicResource DangerBrush}"
+                   Text="Файл не найден по этому пути" Visibility="Collapsed"/>
+
+        <!-- Программа -->
+        <TextBlock Text="Чем запускать" Style="{DynamicResource FieldLabel}"/>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="ExeBox" FontFamily="{DynamicResource MonoFont}" FontSize="12.5"/>
+            <Button x:Name="ExePick" Grid.Column="1" Style="{DynamicResource DialogButton}" MinWidth="0" Padding="10,7"
+                    Margin="6,0,0,0" ToolTip="Выбрать программу">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Выбрать"/>
+                    <TextBlock Text="&#xE70D;" FontFamily="{DynamicResource IconFont}" FontSize="10" Margin="6,2,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!-- Аргументы -->
+        <DockPanel Margin="0,12,0,5">
+            <Button x:Name="ResetArgs" DockPanel.Dock="Right" Style="{DynamicResource LinkButton}" Content="Сбросить к шаблону"
+                    VerticalAlignment="Bottom" ToolTip="Заменить строку на шаблон по умолчанию"/>
+            <TextBlock Text="Аргументы (строка запуска)" FontSize="12" Foreground="{DynamicResource SubTextBrush}"/>
+        </DockPanel>
+        <TextBox x:Name="ArgsBox" FontFamily="{DynamicResource MonoFont}" FontSize="12.5" TextWrapping="Wrap"
+                 MinHeight="58" VerticalContentAlignment="Top"/>
+        <TextBlock Style="{DynamicResource Hint}">
+            <Run Text="Подстановки:"/>
+            <Run Text="{}{script}" Foreground="{DynamicResource SubTextBrush}"/><Run Text=" — путь к файлу,"/>
+            <Run Text="{}{dir}" Foreground="{DynamicResource SubTextBrush}"/><Run Text=" — его папка,"/>
+            <Run Text="{}{name}" Foreground="{DynamicResource SubTextBrush}"/><Run Text=" — имя без расширения,"/>
+            <Run Text="{}{file}" Foreground="{DynamicResource SubTextBrush}"/><Run Text=" — имя файла. Работают и переменные среды вроде"/>
+            <Run Text="%USERPROFILE%" Foreground="{DynamicResource SubTextBrush}"/><Run Text="."/>
+        </TextBlock>
+        <WrapPanel x:Name="SwitchPanel" Margin="0,10,0,0">
+            <CheckBox x:Name="ChkNoExit" Content="Не закрывать окно (-NoExit)" Margin="0,0,20,6"/>
+            <CheckBox x:Name="ChkNoProfile" Content="Без профиля (-NoProfile)" Margin="0,0,20,6"/>
+            <CheckBox x:Name="ChkBypass" Content="-ExecutionPolicy Bypass" Margin="0,0,0,6"/>
+        </WrapPanel>
+
+        <!-- Папка и окно -->
+        <TextBlock Text="Рабочая папка" Style="{DynamicResource FieldLabel}"/>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="WdBox" FontFamily="{DynamicResource MonoFont}" FontSize="12.5"/>
+            <Button x:Name="BrowseWd" Grid.Column="1" Style="{DynamicResource DialogButton}" Content="Обзор…" Margin="6,0,0,0"/>
+        </Grid>
+
+        <TextBlock Text="Окно" Style="{DynamicResource FieldLabel}"/>
+        <Border Background="{DynamicResource InputBrush}" CornerRadius="7" BorderThickness="1"
+                BorderBrush="{DynamicResource BorderBrush}" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal">
+                <RadioButton x:Name="WsNormal" GroupName="Ws" Style="{DynamicResource Segment}" Content="Обычное"/>
+                <RadioButton x:Name="WsMin" GroupName="Ws" Style="{DynamicResource Segment}" Content="Свёрнутое"/>
+                <RadioButton x:Name="WsMax" GroupName="Ws" Style="{DynamicResource Segment}" Content="Развёрнутое"/>
+                <RadioButton x:Name="WsHidden" GroupName="Ws" Style="{DynamicResource Segment}" Content="Скрытое"
+                             ToolTip="Без окна — удобно для фоновых задач. О завершении сообщит уведомление."/>
+            </StackPanel>
+        </Border>
+        <CheckBox x:Name="ChkAdmin" Margin="0,12,0,0" Content="Запускать от имени администратора (запрос UAC)"/>
+
+        <TextBlock Text="Описание (необязательно)" Style="{DynamicResource FieldLabel}"/>
+        <TextBox x:Name="DescBox"/>
+
+        <!-- Итог -->
+        <TextBlock Text="Итоговая команда" Style="{DynamicResource FieldLabel}"/>
+        <Border Background="{DynamicResource InputBrush}" CornerRadius="6" BorderThickness="1"
+                BorderBrush="{DynamicResource BorderBrush}" Padding="6,2,2,2">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="PreviewBox" Style="{DynamicResource BareTextBox}" IsReadOnly="True" TextWrapping="Wrap"
+                         FontFamily="{DynamicResource MonoFont}" FontSize="12" Foreground="{DynamicResource SubTextBrush}"/>
+                <Button x:Name="CopyPreview" Grid.Column="1" Style="{DynamicResource IconButton}" Content="&#xE8C8;"
+                        VerticalAlignment="Top" ToolTip="Скопировать команду"/>
+            </Grid>
+        </Border>
+
+    </StackPanel>
+    </ScrollViewer>
+
+        <!-- Кнопки (всегда видны) -->
+        <Border Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource BorderBrush}" Padding="22,12,22,14">
+        <Grid>
+            <Button x:Name="TestRun" HorizontalAlignment="Left" Style="{DynamicResource DialogButton}"
+                    ToolTip="Запустить с текущими (ещё не сохранёнными) настройками">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE768;" FontFamily="{DynamicResource IconFont}" FontSize="12" VerticalAlignment="Center" Margin="0,1,8,0"/>
+                    <TextBlock Text="Проверить запуск"/>
+                </StackPanel>
+            </Button>
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button x:Name="CancelBtn" Content="Отмена" IsCancel="True" Style="{DynamicResource DialogButton}" Margin="0,0,8,0"/>
+                <Button x:Name="SaveBtn" Content="Сохранить" IsDefault="True" Style="{DynamicResource PrimaryButton}"/>
+            </StackPanel>
+        </Grid>
+        </Border>
+  </Grid>
+</Window>

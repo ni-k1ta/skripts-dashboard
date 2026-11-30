@@ -1,115 +1,114 @@
 # Scripts Dashboard
 
-Одна панель вместо десятка ярлыков на рабочем столе: список ваших скриптов PowerShell
-(и любых других файлов) с поиском, группами, настройкой строки запуска и значком в трее.
+[![Release](https://img.shields.io/github/v/release/ni-k1ta/skripts-dashboard)](https://github.com/ni-k1ta/skripts-dashboard/releases/latest)
+![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white)
+![PowerShell 5.1](https://img.shields.io/badge/PowerShell-5.1-5391FE?logo=powershell&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Сделано на чистом PowerShell + WPF: **ничего не нужно устанавливать и собирать**,
-работает на Windows 10/11 со встроенным Windows PowerShell 5.1.
+A launcher panel for PowerShell scripts (and any other files) on Windows: search, groups, per-script launch configuration and a tray menu — a replacement for a desktop full of shortcuts.
 
-## Установка
+Written in plain PowerShell + WPF. No dependencies, no build step: runs on the Windows PowerShell 5.1 that ships with Windows 10/11.
 
-1. Скопируйте папку `skripts-dashboard` куда удобно (например, `C:\Tools\ScriptsDashboard`).
-2. Дважды щёлкните **`Install.cmd`**. Он снимет с файлов пометку «скачано из интернета»
-   и создаст ярлык «Scripts Dashboard» на рабочем столе и в меню «Пуск».
-   * `Install.cmd -AutoStart` — заодно добавит панель в автозагрузку (стартует свернутой в трей);
-   * `Install.cmd -NoDesktop` — только меню «Пуск»;
-   * `Install.cmd -Uninstall` — удалить ярлыки (настройки и файлы не трогаются).
+## Features
 
-Без установки панель можно запустить двойным щелчком по `Start-Dashboard.vbs`.
-Можно и из консоли: `powershell -ExecutionPolicy Bypass -STA -File .\ScriptsDashboard.ps1`.
+- Add scripts via file picker or drag-and-drop (files, folders, `.lnk` shortcuts); import existing shortcuts including their arguments and "Run as administrator" flag.
+- Full control over the launch command: interpreter (`powershell.exe`, `pwsh.exe`, `cmd.exe`, any executable or the default file handler), arguments, working directory, window style, elevation.
+- Live preview of the exact command line that will be executed.
+- Last run time and exit status on each card; notification when a hidden script finishes.
+- Tray icon with a menu of all scripts grouped by category — run scripts without opening the window.
+- Keyboard-driven: type to search, arrows to select, `Enter` to run.
+- Always-on-top mode, remembered window size and position.
+- Portable mode.
 
-## Как пользоваться
+## Installation
 
-| Действие | Как |
-|---|---|
-| Добавить скрипты | кнопка **+**, или перетащите в окно `.ps1`-файлы / целую папку / ярлыки |
-| Перенести старые ярлыки | кнопка 🔗 (импорт `.lnk`) или перетаскивание; после импорта панель предложит отправить ярлыки в корзину |
-| Запустить | ▶ на карточке, двойной щелчок, **Enter**, или правый клик по значку в трее |
-| Настроить запуск | ✎ на карточке или **F2** |
-| Остальное | **…** или правый клик: от имени администратора, с доп. параметрами, дублировать, выше/ниже, открыть папку, скопировать команду, убрать из списка |
+1. Download the archive from the [latest release](https://github.com/ni-k1ta/skripts-dashboard/releases/latest) and extract it to a permanent location (e.g. `C:\Tools\ScriptsDashboard`).
+2. Run `Install.cmd` — it unblocks the downloaded files and creates Desktop and Start menu shortcuts.
 
-**Клавиатура:** панель открывается с фокусом в поиске. Начните печатать, стрелками выберите скрипт, **Enter** — запуск.
-`Ctrl+F` — поиск, `Ctrl+N` — добавить, `F2` — изменить, `Del` — убрать из списка,
-`Alt+↑/↓` — переместить, `Esc` — очистить поиск / спрятать в трей.
+| Option | Effect |
+| --- | --- |
+| `Install.cmd -AutoStart` | Also start minimized to tray at logon |
+| `Install.cmd -NoDesktop` | Start menu shortcut only |
+| `Install.cmd -Uninstall` | Remove shortcuts (settings are kept) |
 
-**Трей.** Левый щелчок по значку открывает панель. Правый щелчок показывает меню со всеми скриптами
-(с подменю по группам): запускать можно, не открывая окно. Крестик окна по умолчанию прячет панель
-в трей. Полностью закрыть её можно через «Выход» в меню трея или в ⚙.
-
-**Кнопка 📌** держит окно поверх остальных: удобно, если панель работает как виджет сбоку экрана.
-Размер и положение окна запоминаются.
-
-## Настройка строки запуска
-
-В окне настройки задаётся то, что раньше было в свойствах ярлыка:
-
-* **Файл скрипта** — путь к `.ps1` (можно с `%USERPROFILE%` и другими переменными среды);
-* **Чем запускать** — `powershell.exe` (5.1), `pwsh.exe` (7), `cmd.exe`, любая программа
-  или `{script}`, то есть открыть файл как двойным щелчком;
-* **Аргументы** — строка целиком, редактируется как угодно. Подстановки:
-  `{script}` — полный путь к файлу, `{dir}` — его папка, `{name}` — имя без расширения, `{file}` — имя с расширением.
-  Галочки `-NoExit`, `-NoProfile`, `-ExecutionPolicy Bypass` правят эту же строку
-  (только часть до `-File`/`-Command`: всё, что после, — аргументы самого скрипта);
-* **Рабочая папка** — по умолчанию `{dir}`, то есть папка скрипта;
-* **Окно** — обычное / свёрнутое / развёрнутое / скрытое. Для скрытых скриптов панель покажет уведомление,
-  когда скрипт завершится;
-* **От имени администратора** — запуск через UAC.
-
-Внизу показана **итоговая команда** ровно в том виде, в котором она будет выполнена. Кнопка
-«Проверить запуск» запускает скрипт с несохранёнными настройками.
-
-Шаблон для новых `.ps1` по умолчанию: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "{script}"`.
-Его можно поменять: ⚙ → «Шаблон запуска по умолчанию…».
-
-На карточке видно, когда скрипт запускался в последний раз и чем закончился
-(«успешно», «код 1», «окно закрыто»). Зелёная точка означает, что скрипт сейчас работает.
-
-## Где хранятся настройки
-
-`%APPDATA%\ScriptsDashboard\config.json`. Там же резервная копия `config.json.bak` и журнал ошибок `dashboard.log`.
-Открыть папку: ⚙ → «Открыть папку с настройками».
-
-**Портативный режим:** если рядом с `ScriptsDashboard.ps1` лежит `config.json` (можно пустой файл),
-настройки хранятся там. Так панель можно носить на флешке вместе со скриптами.
-
-## Если что-то не работает
-
-* **Ничего не происходит при запуске панели.** Запустите из консоли
-  `powershell -ExecutionPolicy Bypass -STA -File .\ScriptsDashboard.ps1`, тогда ошибка будет видна.
-  Если повторный запуск ничего не открывает, значит панель уже работает в трее: найдите значок `>_` рядом с часами.
-* **«Выполнение сценариев отключено в этой системе».** Запускайте через `Install.cmd` / `Start-Dashboard.vbs`
-  (там уже есть `-ExecutionPolicy Bypass`) или один раз выполните `Get-ChildItem -Recurse | Unblock-File` в папке программы.
-* **Скрипт с правами администратора не находит свои файлы.** При повышении прав Windows обычно стартует процесс
-  в `C:\Windows\System32` и игнорирует рабочую папку. Для `pwsh.exe` панель сама добавляет `-WorkingDirectory`.
-  Для Windows PowerShell 5.1 такого ключа нет, поэтому в скрипте обращайтесь к файлам через `$PSScriptRoot`
-  (например, `Join-Path $PSScriptRoot 'data.txt'`) или вставьте в начало скрипта `Set-Location $PSScriptRoot`.
-* **Окно консоли закрывается сразу и не видно результата.** Включите галочку «Не закрывать окно (-NoExit)».
-
-## Структура
-
-```
-ScriptsDashboard.ps1        — приложение (окно, трей, события)
-Start-Dashboard.vbs         — запуск без мелькания консоли (на него указывают ярлыки и автозагрузка)
-Install.cmd / Install.ps1   — ярлыки на рабочем столе / в «Пуске» / автозагрузка
-src/ScriptsDashboard.Core.psm1 — логика без GUI: модель, конфиг, строка запуска, ярлыки .lnk
-src/Theme.xaml              — тёмная тема (стили всех элементов)
-src/MainWindow.xaml         — главное окно
-src/EditWindow.xaml         — окно настройки запуска
-assets/app.ico              — иконка (пересоздаётся tools/New-AppIcon.ps1)
-tests/Run-Tests.ps1         — тесты
-```
-
-## Тесты
+To run without installing, open `Start-Dashboard.vbs`, or from a console:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1           # всё, включая запуск GUI
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1 -SkipGui  # без окон
+powershell -ExecutionPolicy Bypass -STA -File .\ScriptsDashboard.ps1
 ```
 
-Тесты проверяют разбор и правку аргументов, подстановки, реальный запуск скриптов (код выхода, рабочая папка),
-сохранение и загрузку конфига (в том числе повреждённого), импорт ярлыков (включая флаг «от администратора»
-и имена с эмодзи). Последний тест открывает панель в служебном режиме `-SmokeTest`:
-она проходит по окнам и меню и закрывается сама. Тесты не трогают ваш настоящий конфиг.
+## Usage
 
-> Все `.ps1`/`.psm1` сохранены в **UTF-8 с BOM**. Без BOM Windows PowerShell 5.1 читает файл
-> в ANSI-кодировке, и русский текст в интерфейсе ломается. Если будете править файлы, сохраняйте их с BOM.
+### Keyboard shortcuts
+
+| Key | Action |
+| --- | --- |
+| Type / `Ctrl+F` | Search |
+| `Enter` | Run selected script |
+| `Ctrl+N` | Add script |
+| `F2` | Edit launch settings |
+| `Del` | Remove from list |
+| `Alt+↑` / `Alt+↓` | Move up / down |
+| `Esc` | Clear search / hide to tray |
+
+Closing the window hides it to the tray; use *Exit* in the tray menu or settings to quit.
+
+### Launch configuration
+
+Arguments support the following placeholders:
+
+| Placeholder | Value |
+| --- | --- |
+| `{script}` | Full path to the file |
+| `{dir}` | Directory of the file |
+| `{name}` | File name without extension |
+| `{file}` | File name with extension |
+
+The script path may contain environment variables (`%USERPROFILE%`, etc.). The default working directory is `{dir}`.
+
+Default template for new `.ps1` files (configurable in settings):
+
+```
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "{script}"
+```
+
+## Configuration
+
+Settings are stored in `%APPDATA%\ScriptsDashboard\config.json` (with a `config.json.bak` backup and a `dashboard.log` error log).
+
+**Portable mode:** if a `config.json` file (may be empty) exists next to `ScriptsDashboard.ps1`, settings are stored there instead.
+
+## Troubleshooting
+
+- **Nothing happens on start** — the panel may already be running in the tray. To see startup errors, run it from a console with the command above.
+- **"Running scripts is disabled on this system"** — launch via `Install.cmd` / `Start-Dashboard.vbs`, or run `Get-ChildItem -Recurse | Unblock-File` in the program folder.
+- **Elevated script can't find its files** — Windows ignores the working directory for elevated processes. `pwsh.exe` gets `-WorkingDirectory` automatically; for Windows PowerShell 5.1 use `$PSScriptRoot` in the script or start it with `Set-Location $PSScriptRoot`.
+
+## Project structure
+
+```
+ScriptsDashboard.ps1            application entry point (window, tray, events)
+Start-Dashboard.vbs             console-less launcher used by shortcuts and autostart
+Install.cmd / Install.ps1       shortcut installer
+src/ScriptsDashboard.Core.psm1  non-GUI logic: model, config, command line, .lnk import
+src/*.xaml                      WPF windows and dark theme
+tests/Run-Tests.ps1             test suite
+tools/New-AppIcon.ps1           icon generator
+```
+
+## Development
+
+```powershell
+# full test suite, including a GUI smoke test
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1
+# skip GUI tests
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\Run-Tests.ps1 -SkipGui
+```
+
+Tests do not touch the user's real configuration.
+
+> **Note:** all `.ps1` / `.psm1` files must be saved as **UTF-8 with BOM** — Windows PowerShell 5.1 reads BOM-less files in the ANSI code page, which breaks non-ASCII UI strings.
+
+## License
+
+[MIT](LICENSE)

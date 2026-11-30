@@ -18,3 +18,6 @@ TestResults/
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Personal notes (local only)
+README.personal.md
